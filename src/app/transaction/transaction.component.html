@@ -1,0 +1,121 @@
+<section class="transaction-layout">
+  <div class="left-panel">
+    <div class="summary-grid">
+      <article class="summary-card balance">
+        <p>Balance</p>
+        <h3>{{ balance() | number: "1.2-2" }}</h3>
+      </article>
+
+      <article class="summary-card income">
+        <p>Incomes</p>
+        <h3>{{ incomes() | number: "1.2-2" }}</h3>
+      </article>
+
+      <article class="summary-card expense">
+        <p>Expenses</p>
+        <h3>{{ expenses() | number: "1.2-2" }}</h3>
+      </article>
+    </div>
+
+    <section class="table-card">
+      <div class="table-header">
+        <h2>Transactions</h2>
+        <div class="filter-group">
+          <button
+            type="button"
+            [class.active]="filter() === 'all'"
+            (click)="setFilter('all')"
+          >
+            All
+          </button>
+          <button
+            type="button"
+            [class.active]="filter() === 'income'"
+            (click)="setFilter('income')"
+          >
+            Inc
+          </button>
+          <button
+            type="button"
+            [class.active]="filter() === 'expense'"
+            (click)="setFilter('expense')"
+          >
+            Exp
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Description</th>
+              <th>Amount</th>
+              <th>Delete</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tx of filteredTransactions(); track tx.id) {
+              <tr>
+                <td>{{ tx.date }}</td>
+                <td>{{ tx.description }}</td>
+                <td
+                  [class.income-text]="tx.type === 'income'"
+                  [class.expense-text]="tx.type === 'expense'"
+                >
+                  {{ tx.amount | number: "1.2-2" }}
+                </td>
+                <td>
+                  <button
+                    class="delete-btn"
+                    type="button"
+                    (click)="removeTransaction(tx.id)"
+                  >
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">No transactions yet</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <aside class="form-card">
+    <h2>Add Transaction</h2>
+    <form [formGroup]="transactionForm" (ngSubmit)="onSubmit()">
+      <label for="amount">Money input</label>
+      <input
+        id="amount"
+        type="number"
+        formControlName="amount"
+        placeholder="0.00"
+      />
+
+      <label for="description">Description</label>
+      <input
+        id="description"
+        type="text"
+        formControlName="description"
+        placeholder="Income / Expense details"
+      />
+
+      <label for="date">Date</label>
+      <input id="date" type="date" formControlName="date" />
+
+      <label for="type">Inc / Exp</label>
+      <select id="type" formControlName="type">
+        <option value="income">Income</option>
+        <option value="expense">Expense</option>
+      </select>
+
+      <button type="submit" [disabled]="transactionForm.invalid">Add</button>
+    </form>
+  </aside>
+</section>
